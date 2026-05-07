@@ -1,0 +1,30 @@
+# =====================================================
+# requirements.txt — Notation Automatique BERT
+# =====================================================
+# IMPORTANT : Installez PyTorch CUDA AVANT ce fichier :
+#   pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+# Puis :
+#   pip install -r requirements.txt
+# =====================================================
+
+# Hugging Face
+transformers>=4.40.0
+accelerate>=0.29.0
+datasets>=2.19.0
+sentencepiece>=0.2.0
+safetensors>=0.4.3
+
+# ML / Data
+scikit-learn>=1.4.0
+scipy>=1.13.0
+pandas>=2.2.0
+numpy>=1.26.0
+
+# Visualisation
+matplotlib>=3.8.0
+
+# Web
+django>=5.0.0
+
+# Utilitaires
+tqdm>=4.66.0

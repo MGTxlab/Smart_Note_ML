@@ -1,0 +1,96 @@
+{% extends "notation_app/base.html" %}
+{% block title %}Accueil — Notation Automatique BERT{% endblock %}
+
+{% block content %}
+<!-- Hero section -->
+<div class="hero-section text-center py-5 mb-4">
+  <div class="hero-icon mb-3">
+    <i class="bi bi-cpu-fill" style="font-size: 3.5rem; color: var(--primary);"></i>
+  </div>
+  <h1 class="hero-title">Système de Notation Automatique</h1>
+  <h2 class="hero-subtitle">des Examens avec BERT</h2>
+  <p class="hero-desc text-muted mt-3 mx-auto" style="max-width: 640px;">
+    Projet Machine Learning — <strong>CamemBERT</strong>, NLP et régression de score.
+    Saisissez une question et une réponse d'étudiant pour obtenir une note automatique sur <strong>5</strong>.
+  </p>
+  <a href="{% url 'notation_app:predict' %}" class="btn btn-primary btn-lg px-5 mt-3 shadow">
+    <i class="bi bi-pencil-square me-2"></i>Démarrer la notation
+  </a>
+</div>
+
+<!-- Cartes info -->
+<div class="row g-4 mb-5">
+  <div class="col-md-4">
+    <div class="card info-card h-100 shadow-sm">
+      <div class="card-body text-center p-4">
+        <i class="bi bi-graph-up-arrow info-icon text-primary mb-3"></i>
+        <h5 class="card-title">Régression de score</h5>
+        <p class="card-text text-muted small">
+          CamemBERT prédit une note continue entre 0 et 5 grâce au fine-tuning
+          sur un dataset de réponses d'examen en français.
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card info-card h-100 shadow-sm">
+      <div class="card-body text-center p-4">
+        <i class="bi bi-nvidia info-icon text-success mb-3"></i>
+        <h5 class="card-title">Accélération GPU</h5>
+        <p class="card-text text-muted small">
+          L'entraînement utilise CUDA sur votre NVIDIA RTX avec mixed precision fp16
+          pour une vitesse maximale.
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card info-card h-100 shadow-sm">
+      <div class="card-body text-center p-4">
+        <i class="bi bi-translate info-icon text-warning mb-3"></i>
+        <h5 class="card-title">Français natif</h5>
+        <p class="card-text text-muted small">
+          CamemBERT est pré-entraîné sur du texte français, idéal pour
+          comprendre les réponses académiques en langue française.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pipeline -->
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-light fw-semibold">
+    <i class="bi bi-diagram-3 me-2"></i>Pipeline du projet
+  </div>
+  <div class="card-body">
+    <div class="pipeline-steps d-flex flex-wrap justify-content-around align-items-center gap-3 py-3">
+      <div class="pipeline-step text-center">
+        <div class="step-num">1</div>
+        <div class="step-label">Dataset<br><small class="text-muted">20 000 exemples</small></div>
+      </div>
+      <i class="bi bi-arrow-right text-muted"></i>
+      <div class="pipeline-step text-center">
+        <div class="step-num">2</div>
+        <div class="step-label">Fine-tuning<br><small class="text-muted">CamemBERT</small></div>
+      </div>
+      <i class="bi bi-arrow-right text-muted"></i>
+      <div class="pipeline-step text-center">
+        <div class="step-num">3</div>
+        <div class="step-label">Évaluation<br><small class="text-muted">RMSE, QWK…</small></div>
+      </div>
+      <i class="bi bi-arrow-right text-muted"></i>
+      <div class="pipeline-step text-center">
+        <div class="step-num">4</div>
+        <div class="step-label">API Django<br><small class="text-muted">Interface web</small></div>
+      </div>
+      <i class="bi bi-arrow-right text-muted"></i>
+      <div class="pipeline-step text-center step-active">
+        <div class="step-num">5</div>
+        <div class="step-label">Note / 5<br><small>Niveau + commentaire</small></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

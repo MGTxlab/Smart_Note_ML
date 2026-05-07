@@ -1,0 +1,98 @@
+{% extends "notation_app/base.html" %}
+{% block title %}Formulaire de notation — NotaBERT{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+
+    <!-- Entête -->
+    <div class="d-flex align-items-center mb-4 gap-3">
+      <a href="{% url 'notation_app:index' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Accueil
+      </a>
+      <h3 class="mb-0 fw-bold">
+        <i class="bi bi-pencil-square text-primary me-2"></i>Notation automatique
+      </h3>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-danger d-flex align-items-center gap-2" role="alert">
+      <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+      <div>{{ error }}</div>
+    </div>
+    {% endif %}
+
+    <div class="card shadow-sm">
+      <div class="card-header bg-light">
+        <span class="fw-semibold">
+          <i class="bi bi-input-cursor-text me-2 text-primary"></i>
+          Saisie de la question et de la réponse
+        </span>
+      </div>
+      <div class="card-body p-4">
+        <form method="post" action="{% url 'notation_app:predict' %}">
+          {% csrf_token %}
+
+          <!-- Question -->
+          <div class="mb-4">
+            <label for="{{ form.question.id_for_label }}" class="form-label fw-semibold">
+              <i class="bi bi-question-circle text-primary me-1"></i>
+              {{ form.question.label }}
+            </label>
+            {{ form.question }}
+            {% if form.question.errors %}
+              <div class="invalid-feedback d-block">{{ form.question.errors }}</div>
+            {% endif %}
+            <div class="form-text">{{ form.question.help_text }}</div>
+          </div>
+
+          <!-- Réponse -->
+          <div class="mb-4">
+            <label for="{{ form.reponse.id_for_label }}" class="form-label fw-semibold">
+              <i class="bi bi-chat-left-text text-success me-1"></i>
+              {{ form.reponse.label }}
+            </label>
+            {{ form.reponse }}
+            {% if form.reponse.errors %}
+              <div class="invalid-feedback d-block">{{ form.reponse.errors }}</div>
+            {% endif %}
+            <div class="form-text">{{ form.reponse.help_text }}</div>
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+              <i class="bi bi-lightning-charge-fill me-2"></i>
+              Prédire la note
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Aide -->
+    <div class="card shadow-sm mt-3">
+      <div class="card-body p-3">
+        <p class="mb-1 small fw-semibold text-muted">
+          <i class="bi bi-info-circle me-1"></i>Exemple de saisie
+        </p>
+        <p class="mb-0 small text-muted">
+          <strong>Question :</strong> Qu'est-ce que l'intelligence artificielle ?<br>
+          <strong>Réponse :</strong> L'intelligence artificielle permet aux machines d'apprendre,
+          de raisonner et de prendre des décisions à partir de données.
+        </p>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.querySelector("form").addEventListener("submit", function () {
+    const btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Analyse en cours…';
+  });
+</script>
+{% endblock %}

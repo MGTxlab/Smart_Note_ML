@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd \"c:/Users/PC/Desktop/Smart_Note_ML\" && mkdir -p data/raw data/processed src ml_model/saved_model notation_project notation_app/templates/notation_app notation_app/static/notation_app outputs/logs outputs/results outputs/figures)",
+      "Bash(mkdir -p \"C:/Users/PC/.claude/projects/c--Users-PC-Desktop-Smart-Note-ML/memory\" 2>/dev/null; echo \"ok\")"
+    ],
+    "additionalDirectories": [
+      "c:\\Users\\PC\\Desktop\\Smart_Note_ML\\data",
+      "C:\\Users\\PC\\.claude\\projects\\c--Users-PC-Desktop-Smart-Note-ML"
+    ]
+  }
+}
