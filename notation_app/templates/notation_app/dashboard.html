@@ -1,0 +1,301 @@
+{% extends "notation_app/base.html" %}
+{% block title %}Tableau de bord — SmartNote_AI{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <h3 class="mb-0 fw-bold">
+    <i class="bi bi-bar-chart-line text-info me-2"></i>Tableau de bord
+  </h3>
+  <a href="{% url 'notation_app:predict' %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-circle me-1"></i>Nouvelle notation
+  </a>
+</div>
+
+{% if total == 0 %}
+<!-- État vide -->
+<div class="card shadow-sm text-center py-5">
+  <div class="card-body">
+    <i class="bi bi-inbox fs-1 text-muted mb-3 d-block"></i>
+    <h5 class="text-muted">Aucune prédiction enregistrée pour l'instant.</h5>
+    <p class="text-muted small">Effectuez votre première notation pour voir les statistiques apparaître ici.</p>
+    <a href="{% url 'notation_app:predict' %}" class="btn btn-primary mt-2">
+      <i class="bi bi-pencil-square me-2"></i>Faire une première notation
+    </a>
+  </div>
+</div>
+
+{% else %}
+
+<!-- ─── KPIs ─────────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card h-100 shadow-sm border-0 kpi-card">
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3">
+          <div class="kpi-icon bg-primary-soft text-primary">
+            <i class="bi bi-check2-all"></i>
+          </div>
+          <div>
+            <div class="kpi-label">Total notations</div>
+            <div class="kpi-value">{{ total }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card h-100 shadow-sm border-0 kpi-card">
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3">
+          <div class="kpi-icon bg-success-soft text-success">
+            <i class="bi bi-graph-up"></i>
+          </div>
+          <div>
+            <div class="kpi-label">Note moyenne</div>
+            <div class="kpi-value text-success">{{ agg.moyenne|floatformat:2 }}<span class="kpi-unit">/5</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card h-100 shadow-sm border-0 kpi-card">
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3">
+          <div class="kpi-icon bg-warning-soft text-warning">
+            <i class="bi bi-arrow-up-short"></i>
+          </div>
+          <div>
+            <div class="kpi-label">Max / Min</div>
+            <div class="kpi-value" style="font-size:1.3rem;">
+              {{ agg.maximum|floatformat:1 }}<span class="kpi-unit">/5</span>
+              <span class="text-muted mx-1" style="font-size:1rem;">·</span>
+              {{ agg.minimum|floatformat:1 }}<span class="kpi-unit">/5</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card h-100 shadow-sm border-0 kpi-card">
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3">
+          <div class="kpi-icon bg-info-soft text-info">
+            <i class="bi bi-fonts"></i>
+          </div>
+          <div>
+            <div class="kpi-label">Longueur moy.</div>
+            <div class="kpi-value">{{ agg.mots_moy|floatformat:0 }}<span class="kpi-unit"> mots</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Graphiques ───────────────────────────────────── -->
+<div class="row g-4 mb-4">
+
+  <!-- Donut — distribution des niveaux -->
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100 border-0">
+      <div class="card-header bg-transparent border-bottom-0 pt-3 pb-0">
+        <span class="fw-semibold">
+          <i class="bi bi-pie-chart-fill text-primary me-2"></i>Répartition des niveaux
+        </span>
+      </div>
+      <div class="card-body d-flex align-items-center justify-content-center py-3">
+        <div style="position:relative; width:100%; max-width:340px;">
+          <canvas id="niveauChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barre verticale — distribution des scores -->
+  <div class="col-lg-7">
+    <div class="card shadow-sm h-100 border-0">
+      <div class="card-header bg-transparent border-bottom-0 pt-3 pb-0">
+        <span class="fw-semibold">
+          <i class="bi bi-bar-chart-fill text-success me-2"></i>Distribution des scores (0 – 5)
+        </span>
+      </div>
+      <div class="card-body py-3">
+        <canvas id="scoreChart" style="max-height:260px;"></canvas>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ─── Barres horizontales par niveau ───────────────── -->
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-header bg-transparent border-bottom pt-3">
+    <span class="fw-semibold">
+      <i class="bi bi-list-check text-warning me-2"></i>Détail par niveau
+    </span>
+  </div>
+  <div class="card-body pt-3">
+    {% for row in niveau_rows %}
+    {% if row.count > 0 %}
+    <div class="mb-3">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="small fw-semibold">{{ row.nom }}</span>
+        <span class="small text-muted">
+          {{ row.count }} notation{{ row.count|pluralize }}
+          <span class="text-muted ms-1">({% widthratio row.count total 100 %}%)</span>
+        </span>
+      </div>
+      <div class="progress" style="height:10px; border-radius:6px; background:#f0f0f0;">
+        <div class="progress-bar"
+             role="progressbar"
+             style="width:{% widthratio row.count total 100 %}%;
+                    background-color:{{ row.color }};
+                    border-radius:6px;
+                    transition: width .6s ease;"
+             aria-valuenow="{% widthratio row.count total 100 %}"
+             aria-valuemin="0" aria-valuemax="100"></div>
+      </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+  </div>
+</div>
+
+<!-- ─── 10 dernières notations ───────────────────────── -->
+<div class="card shadow-sm border-0 mb-2">
+  <div class="card-header bg-transparent border-bottom d-flex justify-content-between align-items-center pt-3">
+    <span class="fw-semibold">
+      <i class="bi bi-clock-history text-secondary me-2"></i>10 dernières notations
+    </span>
+    <a href="{% url 'notation_app:history' %}" class="btn btn-sm btn-outline-secondary">
+      Voir tout <i class="bi bi-arrow-right ms-1"></i>
+    </a>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover table-sm align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-3">Date</th>
+            <th>Question</th>
+            <th class="text-center">Note</th>
+            <th class="text-center">Niveau</th>
+            <th class="text-center">Mots</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in recent %}
+          <tr>
+            <td class="ps-3 text-muted small text-nowrap">{{ p.created_at|date:"d/m/Y H:i" }}</td>
+            <td class="small" style="max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+              {{ p.question|truncatechars:55 }}
+            </td>
+            <td class="text-center">
+              <span class="fw-bold">{{ p.note_predite|floatformat:2 }}</span>
+              <span class="text-muted small">/5</span>
+            </td>
+            <td class="text-center">
+              <span class="badge bg-{{ p.badge_color }}{% if p.badge_color == 'warning' %} text-dark{% endif %}">
+                {{ p.niveau }}
+              </span>
+            </td>
+            <td class="text-center text-muted small">{{ p.nb_mots }}</td>
+            <td class="text-center pe-3">
+              <a href="{% url 'notation_app:detail' p.pk %}"
+                 class="btn btn-sm btn-outline-primary py-0 px-2"
+                 title="Voir le détail">
+                <i class="bi bi-eye"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if total > 0 %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<script>
+// Données pré-sérialisées depuis la vue Django
+const niveauLabels  = {{ chart_niveau_labels|safe }};
+const niveauData    = {{ chart_niveau_data|safe }};
+const niveauColors  = {{ chart_niveau_colors|safe }};
+const scoreLabels   = {{ chart_score_labels|safe }};
+const scoreData     = {{ chart_score_data|safe }};
+
+// Donut — niveaux
+new Chart(document.getElementById("niveauChart"), {
+  type: "doughnut",
+  data: {
+    labels: niveauLabels,
+    datasets: [{
+      data: niveauData,
+      backgroundColor: niveauColors,
+      borderWidth: 2,
+      borderColor: "#fff",
+      hoverOffset: 6,
+    }]
+  },
+  options: {
+    cutout: "60%",
+    plugins: {
+      legend: {
+        position: "bottom",
+        labels: { padding: 12, font: { size: 12 } }
+      }
+    },
+    responsive: true,
+    maintainAspectRatio: true,
+  }
+});
+
+// Histogramme — scores
+new Chart(document.getElementById("scoreChart"), {
+  type: "bar",
+  data: {
+    labels: scoreLabels,
+    datasets: [{
+      label: "Nombre de notations",
+      data: scoreData,
+      backgroundColor: [
+        "#6c757d88","#dc354588","#ffc10788",
+        "#0dcaf088","#0d6efd88","#19875488"
+      ],
+      borderColor: [
+        "#6c757d","#dc3545","#ffc107",
+        "#0dcaf0","#0d6efd","#198754"
+      ],
+      borderWidth: 2,
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    scales: {
+      x: { grid: { display: false } },
+      y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          title: (items) => `Score ${items[0].label}/5`,
+          label: (item) => ` ${item.raw} notation${item.raw > 1 ? "s" : ""}`,
+        }
+      }
+    },
+    responsive: true,
+    maintainAspectRatio: false,
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

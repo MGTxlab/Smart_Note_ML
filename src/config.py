@@ -15,7 +15,7 @@ RESULTS_DIR = BASE_DIR / "outputs" / "results"
 FIGURES_DIR = BASE_DIR / "outputs" / "figures"
 
 # Fichiers de données
-RAW_DATASET = DATA_RAW_DIR / "dataset_20000.jsonl"
+RAW_DATASET = DATA_RAW_DIR / "dataset_200000.jsonl"
 TRAIN_FILE = DATA_PROCESSED_DIR / "train.jsonl"
 VALIDATION_FILE = DATA_PROCESSED_DIR / "validation.jsonl"
 TEST_FILE = DATA_PROCESSED_DIR / "test.jsonl"

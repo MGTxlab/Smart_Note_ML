@@ -1,0 +1,138 @@
+{% extends "notation_app/base.html" %}
+{% block title %}Détail notation #{{ pred.pk }} — SmartNote_AI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+
+    <div class="d-flex align-items-center mb-4 gap-3">
+      <a href="{% url 'notation_app:history' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Historique
+      </a>
+      <h3 class="mb-0 fw-bold">
+        <i class="bi bi-file-earmark-text text-secondary me-2"></i>
+        Détail de la notation <span class="text-muted">#{{ pred.pk }}</span>
+      </h3>
+    </div>
+
+    <div class="row g-4">
+      <!-- Gauche : score + explication -->
+      <div class="col-lg-5">
+        <div class="card result-card shadow mb-4">
+          <div class="card-body p-4 text-center">
+            <div class="score-circle mx-auto mb-3">
+              <div class="score-value">{{ pred.note_predite|floatformat:2 }}</div>
+              <div class="score-label">/ 5</div>
+            </div>
+            <span class="badge bg-{{ badge_color }} fs-6 px-4 py-2 mb-3 d-inline-block">
+              {{ niveau_icon }} {{ pred.niveau }}
+            </span>
+            <div class="progress mb-3" style="height: 12px; border-radius: 8px;">
+              <div class="progress-bar bg-{{ badge_color }}"
+                   role="progressbar"
+                   style="width: {{ score_pct }}%; border-radius: 8px;"
+                   aria-valuenow="{{ score_pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+            <p class="text-muted small mb-0">Noté le {{ pred.created_at|date:"d/m/Y à H:i" }}</p>
+          </div>
+          <div class="card-footer bg-transparent">
+            <div class="alert alert-light border-start border-4 border-{{ badge_color }} mb-0 py-2">
+              <small><i class="bi bi-chat-quote-fill text-{{ badge_color }} me-2"></i>{{ pred.commentaire }}</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Explication -->
+        <div class="card shadow-sm">
+          <div class="card-header bg-light">
+            <i class="bi bi-lightbulb text-warning me-2"></i>
+            <span class="fw-semibold">Explication de la note</span>
+          </div>
+          <div class="card-body p-0">
+            <ul class="list-group list-group-flush">
+              <li class="list-group-item">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <i class="bi bi-text-paragraph me-2 text-muted"></i>
+                    <span class="fw-semibold small">Longueur</span>
+                    <div class="text-muted" style="font-size:0.82rem;">{{ explication.longueur_detail }}</div>
+                  </div>
+                  <span class="badge {% if explication.longueur_impact == 'positive' %}bg-success{% elif explication.longueur_impact == 'warning' %}bg-warning text-dark{% else %}bg-danger{% endif %} ms-2 flex-shrink-0">
+                    {{ explication.longueur_label }}
+                  </span>
+                </div>
+              </li>
+              <li class="list-group-item">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <i class="bi bi-check2-circle me-2 text-muted"></i>
+                    <span class="fw-semibold small">Cohérence</span>
+                    <div class="text-muted" style="font-size:0.82rem;">{{ explication.coherence.2 }}</div>
+                  </div>
+                  <span class="badge {% if explication.coherence.1 == 'positive' %}bg-success{% elif explication.coherence.1 == 'warning' %}bg-warning text-dark{% else %}bg-danger{% endif %} ms-2 flex-shrink-0">
+                    {{ explication.coherence.0 }}
+                  </span>
+                </div>
+              </li>
+              <li class="list-group-item">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <i class="bi bi-bullseye me-2 text-muted"></i>
+                    <span class="fw-semibold small">Précision</span>
+                    <div class="text-muted" style="font-size:0.82rem;">{{ explication.precision.2 }}</div>
+                  </div>
+                  <span class="badge {% if explication.precision.1 == 'positive' %}bg-success{% elif explication.precision.1 == 'warning' %}bg-warning text-dark{% else %}bg-danger{% endif %} ms-2 flex-shrink-0">
+                    {{ explication.precision.0 }}
+                  </span>
+                </div>
+              </li>
+              <li class="list-group-item">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <i class="bi bi-layout-text-sidebar me-2 text-muted"></i>
+                    <span class="fw-semibold small">Structure</span>
+                    <div class="text-muted" style="font-size:0.82rem;">{{ explication.structure.2 }}</div>
+                  </div>
+                  <span class="badge {% if explication.structure.1 == 'positive' %}bg-success{% elif explication.structure.1 == 'warning' %}bg-warning text-dark{% else %}bg-danger{% endif %} ms-2 flex-shrink-0">
+                    {{ explication.structure.0 }}
+                  </span>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Droite : question / réponse -->
+      <div class="col-lg-7">
+        <div class="card shadow-sm mb-3">
+          <div class="card-header bg-light">
+            <i class="bi bi-question-circle text-primary me-2"></i>
+            <span class="fw-semibold">Question posée</span>
+          </div>
+          <div class="card-body"><p class="mb-0 text-muted">{{ pred.question }}</p></div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+          <div class="card-header bg-light">
+            <i class="bi bi-chat-left-text text-success me-2"></i>
+            <span class="fw-semibold">Réponse de l'étudiant</span>
+            <span class="badge bg-secondary float-end">{{ pred.nb_mots }} mots</span>
+          </div>
+          <div class="card-body"><p class="mb-0 text-muted">{{ pred.reponse }}</p></div>
+        </div>
+
+        <div class="d-flex gap-3">
+          <a href="{% url 'notation_app:history' %}" class="btn btn-outline-secondary px-4">
+            <i class="bi bi-arrow-left me-2"></i>Retour
+          </a>
+          <a href="{% url 'notation_app:predict' %}" class="btn btn-primary px-4">
+            <i class="bi bi-plus-circle me-2"></i>Nouvelle notation
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
