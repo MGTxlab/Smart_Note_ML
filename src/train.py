@@ -100,6 +100,10 @@ def main():
         problem_type="regression",
     )
 
+    # Calcul du nombre de warmup steps (équivalent à warmup_ratio)
+    steps_per_epoch = max(1, len(train_dataset) // (BATCH_SIZE * GRADIENT_ACCUMULATION_STEPS))
+    warmup_steps = int(steps_per_epoch * NUM_EPOCHS * WARMUP_RATIO)
+
     # Arguments d'entraînement
     training_args = TrainingArguments(
         output_dir=str(MODEL_SAVE_DIR),
@@ -108,19 +112,18 @@ def main():
         per_device_eval_batch_size=EVAL_BATCH_SIZE,
         learning_rate=LEARNING_RATE,
         weight_decay=WEIGHT_DECAY,
-        warmup_ratio=WARMUP_RATIO,
+        warmup_steps=warmup_steps,
         gradient_accumulation_steps=GRADIENT_ACCUMULATION_STEPS,
         fp16=use_fp16,
-        evaluation_strategy=EVAL_STRATEGY,
-        save_strategy=SAVE_STRATEGY,
+        eval_strategy="epoch",
+        save_strategy="epoch",
         load_best_model_at_end=LOAD_BEST_MODEL_AT_END,
         metric_for_best_model=METRIC_FOR_BEST_MODEL,
         greater_is_better=GREATER_IS_BETTER,
-        logging_dir=str(LOGS_DIR),
         logging_steps=50,
         save_total_limit=2,
         seed=SEED,
-        report_to="none",    # Désactive W&B / wandb
+        report_to="none",
         dataloader_pin_memory=(device == "cuda"),
     )
 
@@ -131,7 +134,7 @@ def main():
         train_dataset=train_dataset,
         eval_dataset=val_dataset,
         compute_metrics=compute_metrics_for_trainer,
-        tokenizer=tokenizer,
+        processing_class=tokenizer,
     )
 
     # Entraînement

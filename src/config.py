@@ -26,13 +26,13 @@ MODEL_NAME = "camembert-base"
 # === Paramètres d'entraînement ===
 # Si votre GPU a peu de VRAM (< 8 Go), réduisez BATCH_SIZE à 4 et MAX_LENGTH à 128
 MAX_LENGTH = 128
-BATCH_SIZE = 8           # Réduire à 4 si CUDA out of memory
-EVAL_BATCH_SIZE = 16     # Peut être plus grand car pas de gradient
-NUM_EPOCHS = 3
+BATCH_SIZE = 4           # Réduire à 4 si CUDA out of memory
+EVAL_BATCH_SIZE = 4     # Peut être plus grand car pas de gradient
+NUM_EPOCHS = 2
 LEARNING_RATE = 2e-5
 WEIGHT_DECAY = 0.01
 WARMUP_RATIO = 0.1
-GRADIENT_ACCUMULATION_STEPS = 1  # Augmenter à 2 si peu de VRAM
+GRADIENT_ACCUMULATION_STEPS = 4  # Augmenter à 2 si peu de VRAM
 
 # Stratégie de sauvegarde
 SAVE_STRATEGY = "epoch"
